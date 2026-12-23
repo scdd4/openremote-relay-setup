@@ -12,3 +12,7 @@
 
 ECS 完成 IP 模式部署与三 systemd 服务实测
 
+## v0.4.0 — 2026-12-24 04:07:16 (UTC+8)
+
+暂存域名模式配置并新增 activate_domain.sh
+
