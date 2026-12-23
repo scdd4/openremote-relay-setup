@@ -1,0 +1,12 @@
+[Unit]
+Description=OpenRemote Signaling Server
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+ExecStart=/opt/openremote/start-signal.sh
+[Install]
+WantedBy=multi-user.target

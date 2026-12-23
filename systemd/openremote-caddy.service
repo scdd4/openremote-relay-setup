@@ -1,0 +1,12 @@
+[Unit]
+Description=OpenRemote Caddy HTTPS Reverse Proxy
+After=network-online.target openremote-signal.service
+Wants=network-online.target
+[Service]
+Type=simple
+Restart=always
+RestartSec=3
+EnvironmentFile=/etc/openremote/config.env
+ExecStart=/opt/openremote/caddy run --config=/opt/openremote/Caddyfile --adapter=caddyfile
+[Install]
+WantedBy=multi-user.target
