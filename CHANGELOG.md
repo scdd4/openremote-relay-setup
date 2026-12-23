@@ -16,3 +16,7 @@ ECS 完成 IP 模式部署与三 systemd 服务实测
 
 暂存域名模式配置并新增 activate_domain.sh
 
+## v0.5.0 — 2026-12-24 04:11:44 (UTC+8)
+
+新增阿里云 RAM 仅 DNS 最小权限策略
+
