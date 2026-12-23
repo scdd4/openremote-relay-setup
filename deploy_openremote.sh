@@ -52,7 +52,49 @@ for k in PUBLIC_DOMAIN TURN_DOMAIN TURN_PUBLIC_IP TLS_MODE RELAY_VIDEO_KBPS \
 done
 chmod 600 "$ETC/config.env"
 
-cat > "$OPT/Caddyfile" <<EOF
+if [ "$TLS_MODE" = "ip" ]; then
+    # 自签名 CA + 带 IP SAN 的服务端证书（无需域名；每台客户端需导入 ca.crt）
+    mkdir -p "$ETC/tls"
+    if [ ! -f "$ETC/tls/ca.crt" ] || [ ! -f "$ETC/tls/server.crt" ]; then
+        cat > "$ETC/tls/ca.cnf" <<'EOF'
+[req]
+distinguished_name=dn
+x509_extensions=v3_ca
+prompt=no
+[dn]
+CN=OpenRemote Local CA
+[v3_ca]
+basicConstraints=critical,CA:TRUE
+keyUsage=critical,keyCertSign,cRLSign
+EOF
+        openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+          -keyout "$ETC/tls/ca.key" -out "$ETC/tls/ca.crt" \
+          -config "$ETC/tls/ca.cnf" -subj "/CN=OpenRemote Local CA" >/dev/null 2>&1
+        openssl req -newkey rsa:2048 -nodes -keyout "$ETC/tls/server.key" \
+          -out "$ETC/tls/server.csr" -subj "/CN=${PUBLIC_DOMAIN}" >/dev/null 2>&1
+        cat > "$ETC/tls/server.ext" <<EOF
+subjectAltName=IP:${PUBLIC_DOMAIN}
+basicConstraints=CA:FALSE
+keyUsage=digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth
+EOF
+        openssl x509 -req -in "$ETC/tls/server.csr" -CA "$ETC/tls/ca.crt" \
+          -CAkey "$ETC/tls/ca.key" -CAcreateserial -days 3650 \
+          -out "$ETC/tls/server.crt" -extfile "$ETC/tls/server.ext" >/dev/null 2>&1
+        chmod 600 "$ETC/tls/ca.key" "$ETC/tls/server.key"
+    fi
+    # IP 访问无 SNI，站点块用 :443 否则 Caddy 按 SNI 匹配不到证书
+    cat > "$OPT/Caddyfile" <<EOF
+:443 {
+    tls ${ETC}/tls/server.crt ${ETC}/tls/server.key
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+EOF
+else
+    cat > "$OPT/Caddyfile" <<EOF
 ${PUBLIC_DOMAIN} {
     encode zstd gzip
     reverse_proxy 127.0.0.1:8080 {
@@ -60,6 +102,7 @@ ${PUBLIC_DOMAIN} {
     }
 }
 EOF
+fi
 
 cat > "$OPT/start-signal.sh" <<'EOF'
 #!/usr/bin/env bash
