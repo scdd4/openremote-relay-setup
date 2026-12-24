@@ -1,3 +1,11 @@
+your.domain.cn {
+    tls /etc/openremote/tls/le.crt /etc/openremote/tls/le.key
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+
 :443 {
     tls /etc/openremote/tls/server.crt /etc/openremote/tls/server.key
     encode zstd gzip
