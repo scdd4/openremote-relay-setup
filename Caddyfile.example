@@ -1,15 +1,45 @@
+(site_routes) {
+	encode zstd gzip
+
+	redir /openremote /openremote/ 308
+	handle_path /openremote/* {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	@openremote_backend path /api/* /admin /admin/* /authorize /authorize.css /authorize.js /healthz /icon-192.png /icon-512.png /updates/*
+	handle @openremote_backend {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle_path /userscript/* {
+		root * /opt/openremote/userscripts
+		file_server
+		header Cache-Control "no-cache, must-revalidate"
+		header Access-Control-Allow-Origin "*"
+	}
+
+	handle {
+		root * /opt/sine-website
+		file_server
+		header Cache-Control "no-cache, must-revalidate"
+		header X-Content-Type-Options "nosniff"
+		header Referrer-Policy "strict-origin-when-cross-origin"
+		header Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		header Cross-Origin-Opener-Policy "same-origin"
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+	}
+}
+
 your.domain.cn {
-    tls /etc/openremote/tls/le.crt /etc/openremote/tls/le.key
-    encode zstd gzip
-    reverse_proxy 127.0.0.1:8080 {
-        header_up X-Real-IP {remote_host}
-    }
+	tls /etc/openremote/tls/le.crt /etc/openremote/tls/le.key
+	import site_routes
 }
 
 :443 {
-    tls /etc/openremote/tls/server.crt /etc/openremote/tls/server.key
-    encode zstd gzip
-    reverse_proxy 127.0.0.1:8080 {
-        header_up X-Real-IP {remote_host}
-    }
+	tls /etc/openremote/tls/server.crt /etc/openremote/tls/server.key
+	import site_routes
 }
