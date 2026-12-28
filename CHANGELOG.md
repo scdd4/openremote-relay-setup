@@ -56,3 +56,7 @@ Let's Encrypt 签发成功，域名与 IP 双通道并行
 
 推送 GitHub 仓库 openremote-relay-setup
 
+## v1.5.0 — 2026-12-28 22:16:06 (UTC+8)
+
+隐私与安全审计，修复 SMTP 占位符
+
