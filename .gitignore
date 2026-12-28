@@ -1,0 +1,16 @@
+# 真实凭据与本地部署配置，禁止提交
+openremote.env
+.env
+*.key
+*.csr
+*.srl
+server_config_export/
+bundle/
+*.tar.gz
+*.zip
+*.exe
+*.apk
+*.ipa
+*.deb
+*.dmg
+SHA256SUMS.txt
