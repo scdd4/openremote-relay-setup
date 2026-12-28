@@ -52,3 +52,7 @@ Let's Encrypt 签发成功，域名与 IP 双通道并行
 
 纠正项目归属，整理脱敏文档仓库与 README
 
+## v1.4.0 — 2026-12-28 21:40:17 (UTC+8)
+
+推送 GitHub 仓库 openremote-relay-setup
+
